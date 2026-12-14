@@ -1,0 +1,35 @@
+#!/bin/sh
+set -e
+
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="Archist OS 8"
+NAME="Archist OS"
+VERSION_ID="8"
+VERSION="8 (Debian-based)"
+ID=archist
+ID_LIKE=debian
+HOME_URL="https://github.com/cmddllc/Archist-8"
+SUPPORT_URL="https://github.com/cmddllc/Archist-8/issues"
+EOF
+
+printf '%s\n' 'Archist OS 8 \n \l' > /etc/issue
+printf '%s\n' 'Welcome to Archist OS 8' > /etc/motd
+
+install -d -m 0755 /usr/share/backgrounds/archist
+cat > /usr/share/backgrounds/archist/archist.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#071b3b"/><stop offset=".52" stop-color="#1266a8"/><stop offset="1" stop-color="#50c6d8"/>
+  </linearGradient>
+  <radialGradient id="r"><stop stop-color="#b8f5ff" stop-opacity=".8"/><stop offset="1" stop-color="#b8f5ff" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="1920" height="1080" fill="url(#g)"/>
+ <circle cx="1370" cy="460" r="520" fill="url(#r)"/>
+ <path d="M900 230 C1170 180 1400 300 1500 500 C1370 690 1160 810 900 850 C1080 690 1080 410 900 230Z" fill="#d9f7ff" opacity=".13"/>
+ <path d="M1030 330 C1230 310 1360 400 1420 520 C1320 640 1190 700 1030 720 C1140 590 1140 460 1030 330Z" fill="#fff" opacity=".18"/>
+ <text x="140" y="820" fill="#fff" font-family="sans-serif" font-size="92" font-weight="600">Archist OS 8</text>
+ <text x="148" y="890" fill="#d9f7ff" font-family="sans-serif" font-size="30" letter-spacing="7">A FRESH DESKTOP EXPERIENCE</text>
+</svg>
+SVG
+chmod 0644 /usr/share/backgrounds/archist/archist.svg

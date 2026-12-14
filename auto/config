@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+lb config noauto \
+  --distribution trixie \
+  --architectures amd64 \
+  --binary-image iso-hybrid \
+  --bootloaders grub-efi \
+  --archive-areas "main contrib non-free-firmware" \
+  --debian-installer false \
+  --apt-recommends true \
+  --memtest none \
+  --iso-application "Archist OS 8" \
+  --iso-publisher "Archist Project" \
+  --iso-volume "ARCHIST_8" \
+  "${@}"

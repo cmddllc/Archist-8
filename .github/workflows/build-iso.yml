@@ -1,0 +1,51 @@
+name: Build Archist 8 ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "auto/**"
+      - "config/**"
+      - ".github/workflows/build-iso.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install live-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+      - name: Configure live-build
+        run: |
+          chmod +x auto/config
+          sudo lb config
+
+      - name: Build ISO
+        run: sudo lb build
+
+      - name: Collect ISO
+        run: |
+          mkdir -p dist
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ \;
+          test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          sudo chown -R "$USER":"$USER" dist
+          sha256sum dist/*.iso > dist/SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: archist-8-iso
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

@@ -34,7 +34,7 @@ jobs:
           sudo mkdir -p config/bootloaders
           sudo cp -a /usr/share/live/build/bootloaders/. config/bootloaders/
           test -s config/bootloaders/isolinux/isolinux.bin
-          test -s config/bootloaders/syslinux_common/vesamenu.c32
+          test -s config/bootloaders/isolinux/vesamenu.c32
           find config/bootloaders -maxdepth 2 -type f | sort | head -80
 
       - name: Configure live-build

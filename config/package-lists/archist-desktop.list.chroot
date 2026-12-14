@@ -1,0 +1,52 @@
+# Live system
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+locales
+keyboard-configuration
+console-setup
+network-manager
+
+# KDE Plasma desktop
+plasma-desktop
+sddm
+dolphin
+konsole
+kate
+ark
+systemsettings
+plasma-nm
+plasma-pa
+plasma-discover
+xdg-utils
+xdg-user-dirs
+dbus-x11
+polkit-kde-agent-1
+
+# Hardware and graphics
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+mesa-utils
+mesa-vulkan-drivers
+vulkan-tools
+
+# Browser and utilities
+firefox-esr
+gwenview
+okular
+vlc
+flatpak
+git
+curl
+wget
+unzip
+zip
+p7zip-full
+htop
+
+# Windows application compatibility (not universal)
+wine
+winetricks

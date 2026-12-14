@@ -56,7 +56,20 @@ jobs:
           test -s config/includes.chroot/root/isolinux/vesamenu.c32
 
       - name: Build ISO
-        run: sudo lb build
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo lb bootstrap
+          sudo lb chroot
+
+          # The syslinux binary stage runs against the live-build chroot.
+          # Put BIOS boot files inside that chroot, not only on the runner host.
+          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
+          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
+          sudo test -s chroot/root/isolinux/isolinux.bin
+          sudo test -s chroot/root/isolinux/vesamenu.c32
+
+          sudo lb binary
 
       - name: Collect ISO
         run: |

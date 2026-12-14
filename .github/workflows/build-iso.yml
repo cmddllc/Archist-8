@@ -33,6 +33,9 @@ jobs:
           test -d /usr/share/live/build/bootloaders
           sudo mkdir -p config/bootloaders
           sudo cp -a /usr/share/live/build/bootloaders/. config/bootloaders/
+          # Ubuntu's live-build package may omit binary boot modules from its theme tree.
+          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/bootloaders/isolinux/isolinux.bin
+          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/bootloaders/isolinux/vesamenu.c32
           test -s config/bootloaders/isolinux/isolinux.bin
           test -s config/bootloaders/isolinux/vesamenu.c32
           find config/bootloaders -maxdepth 2 -type f | sort | head -80

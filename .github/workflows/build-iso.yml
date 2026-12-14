@@ -31,6 +31,9 @@ jobs:
           chmod +x auto/config
           sudo lb config
 
+      - name: Prepare live-build hooks
+        run: sudo chmod +x config/hooks/normal/*.hook.chroot
+
       - name: Build ISO
         run: sudo lb build
 

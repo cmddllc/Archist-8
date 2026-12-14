@@ -1,0 +1,26 @@
+# Archist OS 8 desktop session and panel
+xfce4
+xfce4-session
+xfce4-panel
+xfce4-whiskermenu-plugin
+xfce4-appfinder
+xfce4-settings
+xfce4-terminal
+xfdesktop4
+xfwm4
+thunar
+thunar-volman
+tumbler
+gvfs
+gvfs-backends
+dbus-x11
+lightdm
+lightdm-gtk-greeter
+network-manager
+network-manager-gnome
+firefox-esr
+sudo
+policykit-1
+xorg
+fonts-dejavu
+papirus-icon-theme

@@ -9,6 +9,8 @@ locales
 keyboard-configuration
 console-setup
 network-manager
+isolinux
+syslinux-common
 
 # KDE Plasma desktop
 plasma-desktop

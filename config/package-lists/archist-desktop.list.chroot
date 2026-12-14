@@ -20,7 +20,8 @@ network-manager
 network-manager-gnome
 firefox-esr
 sudo
-policykit-1
+polkitd
+pkexec
 xorg
 fonts-dejavu
 papirus-icon-theme

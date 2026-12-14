@@ -31,18 +31,27 @@ jobs:
           chmod +x auto/config
           sudo lb config
 
-      - name: Stage BIOS bootloader files in chroot
+      - name: Stage BIOS bootloader files
         shell: bash
         run: |
           set -euxo pipefail
           test -s /usr/lib/ISOLINUX/isolinux.bin
           test -s /usr/lib/syslinux/modules/bios/vesamenu.c32
+
+          # live-build's binary syslinux helper looks for these files at /root/isolinux.
+          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
+          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
+
+          # Also include the bootloader files in the live filesystem.
           sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
           sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
+          ls -l /root/isolinux/
           ls -l config/includes.chroot/root/isolinux/
 
       - name: Verify staged bootloader files
         run: |
+          test -s /root/isolinux/isolinux.bin
+          test -s /root/isolinux/vesamenu.c32
           test -s config/includes.chroot/root/isolinux/isolinux.bin
           test -s config/includes.chroot/root/isolinux/vesamenu.c32
 

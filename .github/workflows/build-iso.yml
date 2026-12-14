@@ -52,7 +52,7 @@ jobs:
       - name: Collect ISO
         run: |
           mkdir -p dist
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ \\;
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ \;
           test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
           sudo chown -R "$USER":"$USER" dist
           sha256sum dist/*.iso > dist/SHA256SUMS

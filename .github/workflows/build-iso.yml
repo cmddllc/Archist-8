@@ -11,16 +11,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
     timeout-minutes: 180
     steps:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Install live-build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-efi-amd64-bin
+          apt-get update
+          apt-get install -y ca-certificates live-build debootstrap squashfs-tools xorriso grub-efi-amd64-bin
       - name: Build live ISO
-        run: sudo ./build.sh
+        run: ./build.sh
       - name: Verify ISO exists and calculate checksum
         run: |
           test -n "$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"

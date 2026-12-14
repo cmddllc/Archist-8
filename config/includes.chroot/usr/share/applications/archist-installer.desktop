@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Archist OS 8
+GenericName=System Installer
+Comment=Install Archist OS 8 to your computer
+Exec=pkexec calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=install;archist;system;

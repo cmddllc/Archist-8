@@ -8,6 +8,7 @@ lb config noauto \
   --binary-images iso-hybrid \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-recommends true \
+  --security false \
   --apt-indices false \
   --memtest none \
   --iso-application "Archist OS" \

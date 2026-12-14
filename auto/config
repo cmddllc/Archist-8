@@ -10,6 +10,7 @@ lb config noauto \
   --apt-recommends false \
   --security false \
   --linux-packages none \
+  --initsystem systemd \
   --apt-indices false \
   --memtest none \
   --iso-application "Archist OS" \

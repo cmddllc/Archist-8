@@ -32,6 +32,7 @@ fonts-noto-core
 fonts-noto-color-emoji
 papirus-icon-theme
 pavucontrol
+xfce4-pulseaudio-plugin
 pipewire-audio
 wireplumber
 blueman

@@ -48,6 +48,8 @@ libreoffice-calc
 libreoffice-impress
 evince
 file-roller
+calamares
+calamares-settings-debian
 unzip
 zip
 htop

@@ -26,34 +26,21 @@ jobs:
             live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin isolinux syslinux-common mtools dosfstools
 
+      - name: Use Debian live-build bootloader templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -d /usr/share/live/build/bootloaders
+          sudo mkdir -p config/bootloaders
+          sudo cp -a /usr/share/live/build/bootloaders/. config/bootloaders/
+          test -s config/bootloaders/isolinux/isolinux.bin
+          test -s config/bootloaders/syslinux_common/vesamenu.c32
+          find config/bootloaders -maxdepth 2 -type f | sort | head -80
+
       - name: Configure live-build
         run: |
           chmod +x auto/config
           sudo lb config
-
-      - name: Stage BIOS bootloader files
-        shell: bash
-        run: |
-          set -euxo pipefail
-          test -s /usr/lib/ISOLINUX/isolinux.bin
-          test -s /usr/lib/syslinux/modules/bios/vesamenu.c32
-
-          # live-build's binary syslinux helper looks for these files at /root/isolinux.
-          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-
-          # Also include the bootloader files in the live filesystem.
-          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin config/includes.chroot/root/isolinux/isolinux.bin
-          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 config/includes.chroot/root/isolinux/vesamenu.c32
-          sudo ls -l /root/isolinux/
-          ls -l config/includes.chroot/root/isolinux/
-
-      - name: Verify staged bootloader files
-        run: |
-          sudo test -s /root/isolinux/isolinux.bin
-          sudo test -s /root/isolinux/vesamenu.c32
-          test -s config/includes.chroot/root/isolinux/isolinux.bin
-          test -s config/includes.chroot/root/isolinux/vesamenu.c32
 
       - name: Build ISO
         shell: bash
@@ -61,27 +48,12 @@ jobs:
           set -euxo pipefail
           sudo lb bootstrap
           sudo lb chroot
-
-          # The syslinux binary stage runs against the live-build chroot.
-          # Put BIOS boot files inside that chroot, not only on the runner host.
-          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin chroot/root/isolinux/isolinux.bin
-          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 chroot/root/isolinux/vesamenu.c32
-          sudo test -s chroot/root/isolinux/isolinux.bin
-          sudo test -s chroot/root/isolinux/vesamenu.c32
-
-          # lb chroot cleanup can remove runner-host staging; restore it immediately
-          # before lb_binary_syslinux reads /root/isolinux on the host.
-          sudo install -D -m 0644 /usr/lib/ISOLINUX/isolinux.bin /root/isolinux/isolinux.bin
-          sudo install -D -m 0644 /usr/lib/syslinux/modules/bios/vesamenu.c32 /root/isolinux/vesamenu.c32
-          sudo test -s /root/isolinux/isolinux.bin
-          sudo test -s /root/isolinux/vesamenu.c32
-
           sudo lb binary
 
       - name: Collect ISO
         run: |
           mkdir -p dist
-          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ \;
+          sudo find . -maxdepth 1 -type f -name '*.iso' -exec cp {} dist/ ;
           test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
           sudo chown -R "$USER":"$USER" dist
           sha256sum dist/*.iso > dist/SHA256SUMS

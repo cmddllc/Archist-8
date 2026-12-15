@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-install -d -m 0755 /usr/share/applications /etc/xdg/autostart
+install -d -m 0755 /usr/share/applications /etc/xdg/autostart /etc/xdg/xfce4/xfconf/xfce-perchannel-xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 cat > /usr/share/applications/archist-software-center.desktop <<'DESKTOP'
 [Desktop Entry]
 Version=1.0
@@ -25,6 +25,25 @@ Icon=preferences-system
 Terminal=false
 Categories=Settings;DesktopSettings;HardwareSettings;
 DESKTOP
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Arc-Dark"/>
+    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+    <property name="DoubleClickTime" type="int" value="400"/>
+    <property name="DoubleClickDistance" type="int" value="5"/>
+  </property>
+  <property name="Xft" type="empty">
+    <property name="DPI" type="int" value="-1"/>
+    <property name="Antialias" type="int" value="1"/>
+    <property name="Hinting" type="int" value="1"/>
+    <property name="HintStyle" type="string" value="hintslight"/>
+    <property name="RGBA" type="string" value="rgb"/>
+  </property>
+</channel>
+XML
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 if command -v calamares-install-debian >/dev/null 2>&1; then
   cat > /usr/share/applications/archist-installer.desktop <<'DESKTOP'
 [Desktop Entry]

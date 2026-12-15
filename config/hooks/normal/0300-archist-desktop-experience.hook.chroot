@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+install -d -m 0755 /usr/share/applications /etc/xdg/autostart
+cat > /usr/share/applications/archist-software-center.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Software Center
+GenericName=Software Manager
+Comment=Install and remove applications
+Exec=pkexec synaptic
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=software;packages;install;remove;
+DESKTOP
+cat > /usr/share/applications/archist-system-settings.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=System Settings
+Comment=Configure the Archist desktop and hardware
+Exec=xfce4-settings-manager
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;HardwareSettings;
+DESKTOP
+if command -v calamares-install-debian >/dev/null 2>&1; then
+  cat > /usr/share/applications/archist-installer.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Archist OS 8
+GenericName=System Installer
+Comment=Install Archist OS 8 to your computer
+Exec=calamares-install-debian
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=install;archist;system;
+DESKTOP
+fi
+cat > /usr/local/bin/archist-panel-start <<'SCRIPT'
+#!/bin/sh
+sleep 3
+if pgrep -x xfce4-panel >/dev/null 2>&1; then
+  exec xfce4-panel --restart
+else
+  exec xfce4-panel
+fi
+SCRIPT
+chmod 0755 /usr/local/bin/archist-panel-start
+cat > /etc/xdg/autostart/archist-panel.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Taskbar
+Comment=Start the Archist taskbar and application menu
+Exec=/usr/local/bin/archist-panel-start
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 0644 /etc/xdg/autostart/archist-panel.desktop
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml

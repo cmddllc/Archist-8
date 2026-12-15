@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+# Install a system-wide XFCE panel profile so it is available to the live user.
+install -d -m 0755 /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+install -d -m 0755 /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="uint" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="42"/>
+      <property name="icon-size" type="uint" value="24"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+        <value type="int" value="7"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu"/>
+    <property name="plugin-2" type="string" value="tasklist"/>
+    <property name="plugin-3" type="string" value="separator"/>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="pulseaudio"/>
+    <property name="plugin-6" type="string" value="power-manager-plugin"/>
+    <property name="plugin-7" type="string" value="clock"/>
+  </property>
+</channel>
+XML
+
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+
+# Explicitly start/restart the panel when an XFCE desktop session begins.
+install -d -m 0755 /etc/xdg/autostart
+cat > /etc/xdg/autostart/archist-panel.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Desktop Panel
+Comment=Start the Archist taskbar and application menu
+Exec=xfce4-panel --restart
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+
+chmod 0644 /etc/xdg/autostart/archist-panel.desktop

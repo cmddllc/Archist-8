@@ -69,3 +69,14 @@ ntfs-3g
 rsync
 cryptsetup
 udisks2
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-misc-nonfree
+alsa-utils
+bluez
+pipewire
+pipewire-pulse
+xfce4-taskmanager
+synaptic
+gdebi

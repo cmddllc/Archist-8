@@ -80,3 +80,7 @@ pipewire-pulse
 xfce4-taskmanager
 synaptic
 gdebi
+
+# Windows-inspired desktop appearance
+arc-theme
+gtk2-engines-murrine

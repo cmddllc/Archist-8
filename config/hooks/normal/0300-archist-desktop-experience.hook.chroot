@@ -61,12 +61,30 @@ DESKTOP
 fi
 cat > /usr/local/bin/archist-panel-start <<'SCRIPT'
 #!/bin/sh
-sleep 3
-if pgrep -x xfce4-panel >/dev/null 2>&1; then
-  exec xfce4-panel --restart
-else
-  exec xfce4-panel
-fi
+# Apply the packaged Archist panel profile once per user, then start XFCE panel.
+set -eu
+PROFILE=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+USER_CONFIG="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+MARKER="$HOME/.config/archist-panel-initialized"
+LOG="$HOME/.cache/archist-panel-start.log"
+mkdir -p "$(dirname "$USER_CONFIG")" "$HOME/.cache"
+{
+  echo "Archist panel startup: $(date -Is)"
+  if [ ! -e "$MARKER" ]; then
+    if [ -r "$PROFILE" ]; then
+      cp "$PROFILE" "$USER_CONFIG"
+      touch "$MARKER"
+      echo "Installed default Archist panel profile for this user."
+    else
+      echo "ERROR: packaged panel profile is missing: $PROFILE"
+    fi
+  fi
+  # Wait briefly for the XFCE session and its configuration daemon.
+  sleep 2
+  xfce4-panel --quit >/dev/null 2>&1 || true
+  sleep 1
+  xfce4-panel
+} >>"$LOG" 2>&1
 SCRIPT
 chmod 0755 /usr/local/bin/archist-panel-start
 cat > /etc/xdg/autostart/archist-panel.desktop <<'DESKTOP'

@@ -58,3 +58,14 @@ curl
 wget
 git
 firmware-linux
+# Graphical installer storage and boot support
+grub-efi-amd64-bin
+efibootmgr
+parted
+dosfstools
+e2fsprogs
+btrfs-progs
+ntfs-3g
+rsync
+cryptsetup
+udisks2

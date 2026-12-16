@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-install -d -m 0755 /usr/share/applications /etc/xdg/autostart /etc/xdg/xfce4/xfconf/xfce-perchannel-xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+install -d -m 0755 /usr/share/applications /etc/xdg/autostart /etc/xdg/xfce4/xfconf/xfce-perchannel-xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /etc/skel/Desktop
 cat > /usr/share/applications/archist-software-center.desktop <<'DESKTOP'
 [Desktop Entry]
 Version=1.0
@@ -25,12 +25,14 @@ Icon=preferences-system
 Terminal=false
 Categories=Settings;DesktopSettings;HardwareSettings;
 DESKTOP
+
+# Windows-inspired light desktop theme with Archist's blue accent.
 cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="Arc-Dark"/>
-    <property name="IconThemeName" type="string" value="Papirus-Dark"/>
+    <property name="ThemeName" type="string" value="Arc"/>
+    <property name="IconThemeName" type="string" value="Papirus"/>
     <property name="DoubleClickTime" type="int" value="400"/>
     <property name="DoubleClickDistance" type="int" value="5"/>
   </property>
@@ -44,6 +46,62 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 </channel>
 XML
 cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+
+# "This PC" shortcut opens the computer view with drives and mounted devices.
+cat > "/etc/skel/Desktop/This PC.desktop" <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=This PC
+Comment=Browse disks, drives and connected devices
+Exec=thunar computer:///
+Icon=computer
+Terminal=false
+Categories=System;FileManager;
+DESKTOP
+chmod 0644 "/etc/skel/Desktop/This PC.desktop"
+
+# Apply Archist wallpaper, desktop icons and a best-effort 1366x768 mode.
+cat > /usr/local/bin/archist-session-setup <<'SCRIPT'
+#!/bin/sh
+set -eu
+WALLPAPER=/usr/share/backgrounds/archist/archist.svg
+mkdir -p "$HOME/Desktop"
+if [ ! -e "$HOME/Desktop/This PC.desktop" ]; then
+  cp "/etc/skel/Desktop/This PC.desktop" "$HOME/Desktop/This PC.desktop"
+fi
+chmod +x "$HOME/Desktop/This PC.desktop" 2>/dev/null || true
+sleep 3
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 2 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 2 2>/dev/null || true
+  for item in show-home show-filesystem show-trash show-removable; do
+    xfconf-query -c xfce4-desktop -p "/desktop-icons/file-icons/$item" -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-desktop -p "/desktop-icons/file-icons/$item" -s true 2>/dev/null || true
+  done
+  if [ -r "$WALLPAPER" ]; then
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -n -t string -s "$WALLPAPER" 2>/dev/null || xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s "$WALLPAPER" 2>/dev/null || true
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-style -n -t int -s 5 2>/dev/null || xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-style -s 5 2>/dev/null || true
+  fi
+fi
+if command -v xrandr >/dev/null 2>&1; then
+  OUTPUT="$(xrandr --query | awk '/ connected/{print $1; exit}')"
+  if [ -n "$OUTPUT" ] && xrandr --query | grep -q '1366x768'; then
+    xrandr --output "$OUTPUT" --mode 1366x768 || true
+  fi
+fi
+SCRIPT
+chmod 0755 /usr/local/bin/archist-session-setup
+cat > /etc/xdg/autostart/archist-session-setup.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Desktop Setup
+Comment=Apply Archist desktop defaults
+Exec=/usr/local/bin/archist-session-setup
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 0644 /etc/xdg/autostart/archist-session-setup.desktop
+
 if command -v calamares-install-debian >/dev/null 2>&1; then
   cat > /usr/share/applications/archist-installer.desktop <<'DESKTOP'
 [Desktop Entry]
@@ -79,7 +137,6 @@ mkdir -p "$(dirname "$USER_CONFIG")" "$HOME/.cache"
       echo "ERROR: packaged panel profile is missing: $PROFILE"
     fi
   fi
-  # Wait briefly for the XFCE session and its configuration daemon.
   sleep 2
   xfce4-panel --quit >/dev/null 2>&1 || true
   sleep 1

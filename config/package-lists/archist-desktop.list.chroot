@@ -126,5 +126,36 @@ libmtp-runtime
 
 # Printer compatibility: IPP, PDF and common Gutenprint devices
 ipp-usb
-cups-pdf
+printer-driver-cups-pdf
 printer-driver-gutenprint
+
+# Explicit kernel and userspace drivers for common PC buses and devices
+linux-image-amd64
+pciutils
+usbutils
+acpid
+kmod
+initramfs-tools
+
+# Graphics acceleration and fallback X.Org drivers
+xserver-xorg-video-amdgpu
+xserver-xorg-video-intel
+xserver-xorg-video-nouveau
+xserver-xorg-video-fbdev
+xserver-xorg-video-vesa
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# Audio, Bluetooth, Wi-Fi and network device support
+alsa-ucm-conf
+bluez-cups
+wpasupplicant
+wireless-tools
+
+# Storage, removable media, printer and legacy device utilities
+lsscsi
+hdparm
+udisks2
+printer-driver-cups-pdf
+printer-driver-hpcups
+printer-driver-brlaser

@@ -1,6 +1,20 @@
 #!/bin/sh
 set -eu
 install -d -m 0755 /usr/share/applications /etc/xdg/autostart /etc/xdg/xfce4/xfconf/xfce-perchannel-xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml /etc/skel/Desktop
+install -d -m 0755 /usr/share/icons/hicolor/scalable/apps
+
+# Original Archist signature mark for the Start button and application branding.
+cat > /usr/share/icons/hicolor/scalable/apps/archist-start.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35d5f2"/><stop offset="1" stop-color="#2464e8"/></linearGradient></defs>
+ <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#a)"/>
+ <path d="M64 25 96 91H79L64 58 49 91H32Z" fill="#fff"/>
+ <path d="M49 78h30" stroke="#bdf7ff" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="64" cy="99" r="4" fill="#fff"/>
+</svg>
+SVG
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+
 cat > /usr/share/applications/archist-software-center.desktop <<'DESKTOP'
 [Desktop Entry]
 Version=1.0
@@ -26,12 +40,12 @@ Terminal=false
 Categories=Settings;DesktopSettings;HardwareSettings;
 DESKTOP
 
-# Windows-inspired light desktop theme with Archist's blue accent.
+# Modern rounded Orchis interface with Archist blue accents and Papirus icons.
 cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="Arc"/>
+    <property name="ThemeName" type="string" value="Orchis"/>
     <property name="IconThemeName" type="string" value="Papirus"/>
     <property name="DoubleClickTime" type="int" value="400"/>
     <property name="DoubleClickDistance" type="int" value="5"/>
@@ -47,6 +61,40 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 XML
 cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Orchis"/>
+    <property name="title_alignment" type="string" value="center"/>
+    <property name="button_layout" type="string" value="O|HMC"/>
+    <property name="workspace_count" type="int" value="4"/>
+  </property>
+</channel>
+XML
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
+
+# A translucent deep-blue taskbar with restrained Archist cyan highlights.
+install -d -m 0755 /etc/skel/.config/gtk-3.0
+cat > /etc/skel/.config/gtk-3.0/gtk.css <<'CSS'
+#XfcePanelWindow {
+  background-color: rgba(12, 24, 43, 0.96);
+  border-top: 1px solid rgba(82, 190, 255, 0.42);
+}
+#XfcePanelWindow button {
+  color: #eef7ff;
+  border-radius: 10px;
+  padding: 4px 8px;
+}
+#XfcePanelWindow button:hover {
+  background-color: rgba(67, 157, 238, 0.25);
+}
+#XfcePanelWindow button:checked {
+  background-color: rgba(48, 139, 230, 0.32);
+  border-bottom: 2px solid #55d8f2;
+}
+CSS
+
 # "This PC" shortcut opens the computer view with drives and mounted devices.
 cat > "/etc/skel/Desktop/This PC.desktop" <<'DESKTOP'
 [Desktop Entry]
@@ -61,32 +109,60 @@ Categories=System;FileManager;
 DESKTOP
 chmod 0644 "/etc/skel/Desktop/This PC.desktop"
 
-# Apply Archist wallpaper, desktop icons and a best-effort 1366x768 mode.
+# Apply wallpaper to the actual monitor/workspace keys created by XFCE.
 cat > /usr/local/bin/archist-session-setup <<'SCRIPT'
 #!/bin/sh
 set -eu
 WALLPAPER=/usr/share/backgrounds/archist/archist.svg
-mkdir -p "$HOME/Desktop"
+mkdir -p "$HOME/Desktop" "$HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
 if [ ! -e "$HOME/Desktop/This PC.desktop" ]; then
   cp "/etc/skel/Desktop/This PC.desktop" "$HOME/Desktop/This PC.desktop"
 fi
 chmod +x "$HOME/Desktop/This PC.desktop" 2>/dev/null || true
-sleep 3
-if command -v xfconf-query >/dev/null 2>&1; then
-  xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 2 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 2 2>/dev/null || true
-  for item in show-home show-filesystem show-trash show-removable; do
-    xfconf-query -c xfce4-desktop -p "/desktop-icons/file-icons/$item" -n -t bool -s true 2>/dev/null || xfconf-query -c xfce4-desktop -p "/desktop-icons/file-icons/$item" -s true 2>/dev/null || true
-  done
-  if [ -r "$WALLPAPER" ]; then
-    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -n -t string -s "$WALLPAPER" 2>/dev/null || xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path -s "$WALLPAPER" 2>/dev/null || true
-    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-style -n -t int -s 5 2>/dev/null || xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-style -s 5 2>/dev/null || true
+sleep 2
+
+if command -v xfconf-query >/dev/null 2>&1 && [ -r "$WALLPAPER" ]; then
+  # Set all existing monitor/workspace wallpaper keys, not just monitor0.
+  KEYS="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '^/backdrop/.*/(image-path|last-image)$' || true)"
+  if [ -n "$KEYS" ]; then
+    printf '%s\n' "$KEYS" | while IFS= read -r key; do
+      xfconf-query -c xfce4-desktop -p "$key" -s "$WALLPAPER" 2>/dev/null || true
+    done
+  else
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image -n -t string -s "$WALLPAPER" 2>/dev/null || true
+  fi
+  STYLES="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '^/backdrop/.*/(image-style|image-show)$' || true)"
+  if [ -n "$STYLES" ]; then
+    printf '%s\n' "$STYLES" | while IFS= read -r key; do
+      case "$key" in
+        */image-style) xfconf-query -c xfce4-desktop -p "$key" -s 5 2>/dev/null || true ;;
+        */image-show) xfconf-query -c xfce4-desktop -p "$key" -s true 2>/dev/null || true ;;
+      esac
+    done
   fi
 fi
+
+# Enable standard desktop icons.
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 2 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/style -s 2 2>/dev/null || true
+fi
+
+# Prefer the display's native/preferred mode. Fall back to 1366x768 only
+# when that mode is actually advertised by the connected display.
 if command -v xrandr >/dev/null 2>&1; then
   OUTPUT="$(xrandr --query | awk '/ connected/{print $1; exit}')"
-  if [ -n "$OUTPUT" ] && xrandr --query | grep -q '1366x768'; then
-    xrandr --output "$OUTPUT" --mode 1366x768 || true
+  if [ -n "$OUTPUT" ]; then
+    xrandr --output "$OUTPUT" --auto 2>/dev/null || true
+    if xrandr --query | grep -q '1366x768'; then
+      CURRENT="$(xrandr --query | awk -v out="$OUTPUT" '$1==out{f=1} f && /\*/{print $1; exit}')"
+      [ -n "$CURRENT" ] || xrandr --output "$OUTPUT" --mode 1366x768 2>/dev/null || true
+    fi
   fi
+fi
+
+# VirtualBox dynamic resizing when its guest display client is installed.
+if command -v VBoxClient >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+  pgrep -u "$(id -u)" -x VBoxClient >/dev/null 2>&1 || VBoxClient --display >/dev/null 2>&1 &
 fi
 SCRIPT
 chmod 0755 /usr/local/bin/archist-session-setup
@@ -117,9 +193,9 @@ Categories=System;Settings;
 Keywords=install;archist;system;
 DESKTOP
 fi
+
 cat > /usr/local/bin/archist-panel-start <<'SCRIPT'
 #!/bin/sh
-# Apply the packaged Archist panel profile once per user, then start XFCE panel.
 set -eu
 PROFILE=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
 USER_CONFIG="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
@@ -128,14 +204,10 @@ LOG="$HOME/.cache/archist-panel-start.log"
 mkdir -p "$(dirname "$USER_CONFIG")" "$HOME/.cache"
 {
   echo "Archist panel startup: $(date -Is)"
-  if [ ! -e "$MARKER" ]; then
-    if [ -r "$PROFILE" ]; then
-      cp "$PROFILE" "$USER_CONFIG"
-      touch "$MARKER"
-      echo "Installed default Archist panel profile for this user."
-    else
-      echo "ERROR: packaged panel profile is missing: $PROFILE"
-    fi
+  if [ ! -e "$MARKER" ] && [ -r "$PROFILE" ]; then
+    cp "$PROFILE" "$USER_CONFIG"
+    touch "$MARKER"
+    echo "Installed default Archist panel profile for this user."
   fi
   sleep 2
   xfce4-panel --quit >/dev/null 2>&1 || true
@@ -156,3 +228,4 @@ X-GNOME-Autostart-enabled=true
 DESKTOP
 chmod 0644 /etc/xdg/autostart/archist-panel.desktop
 cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml

@@ -1,10 +1,11 @@
 #!/bin/sh
 set -eu
 
-# Install a system-wide XFCE panel profile for the live and installed users.
 install -d -m 0755 /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
 install -d -m 0755 /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 
+# Windows 11-inspired bottom taskbar: Archist Start, apps, flexible spacer,
+# then the notification area and a two-line clock on the right.
 cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfce4-panel" version="1.0">
@@ -15,8 +16,9 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
       <property name="position" type="string" value="p=12;x=0;y=0"/>
       <property name="length" type="uint" value="100"/>
       <property name="position-locked" type="bool" value="true"/>
-      <property name="size" type="uint" value="44"/>
+      <property name="size" type="uint" value="48"/>
       <property name="icon-size" type="uint" value="24"/>
+      <property name="autohide-behavior" type="uint" value="0"/>
       <property name="plugin-ids" type="array">
         <value type="int" value="1"/>
         <value type="int" value="2"/>
@@ -36,8 +38,30 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
     <property name="plugin-5" type="string" value="pulseaudio"/>
     <property name="plugin-6" type="string" value="power-manager-plugin"/>
     <property name="plugin-7" type="string" value="clock"/>
+    <property name="plugin-3" type="empty">
+      <property name="style" type="uint" value="0"/>
+      <property name="expand" type="bool" value="true"/>
+    </property>
+    <property name="plugin-7" type="empty">
+      <property name="digital-format" type="string" value="%I:%M %p&#10;%a, %d %b"/>
+      <property name="digital-layout" type="uint" value="2"/>
+      <property name="show-date" type="bool" value="true"/>
+      <property name="show-seconds" type="bool" value="false"/>
+    </property>
   </property>
 </channel>
 XML
 
-cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+# Whisker menu uses the Archist signature mark instead of a generic distro icon.
+cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="whiskermenu" version="1.0">
+  <property name="button-icon" type="string" value="archist-start"/>
+  <property name="button-title" type="string" value="Archist"/>
+  <property name="show-button-title" type="bool" value="false"/>
+  <property name="show-button-icon" type="bool" value="true"/>
+</channel>
+XML
+
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml

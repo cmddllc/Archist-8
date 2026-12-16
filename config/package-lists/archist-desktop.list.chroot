@@ -157,5 +157,4 @@ udisks2
 printer-driver-hpcups
 printer-driver-brlaser
 
-# Guest display resizing support for VirtualBox testing.
-virtualbox-guest-x11
+# Display auto-detection uses xrandr; VBoxClient is used when guest tools exist.

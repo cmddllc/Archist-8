@@ -228,4 +228,3 @@ X-GNOME-Autostart-enabled=true
 DESKTOP
 chmod 0644 /etc/xdg/autostart/archist-panel.desktop
 cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
-cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/whiskermenu.xml

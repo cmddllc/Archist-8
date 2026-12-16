@@ -94,6 +94,35 @@ cat > /etc/skel/.config/gtk-3.0/gtk.css <<'CSS'
   background-color: rgba(37, 112, 220, 0.12);
   border-bottom: 2px solid #2878df;
 }
+
+/* Archist Start launcher: bright, readable two-column Whisker menu. */
+window#whiskermenu-window {
+  background-color: #f7faff;
+  color: #172b4d;
+  border: 1px solid #d8e5f5;
+  border-radius: 16px;
+}
+window#whiskermenu-window entry {
+  background-color: #ffffff;
+  color: #172b4d;
+  border: 1px solid #d5e1f0;
+  border-radius: 18px;
+  padding: 8px 12px;
+}
+window#whiskermenu-window button {
+  color: #172b4d;
+  border-radius: 9px;
+  padding: 5px 8px;
+}
+window#whiskermenu-window button:hover,
+window#whiskermenu-window row:selected {
+  background-color: #dceeff;
+  color: #0758b8;
+}
+window#whiskermenu-window .view {
+  background-color: transparent;
+  color: #172b4d;
+}
 CSS
 
 # "This PC" shortcut opens the computer view with drives and mounted devices.

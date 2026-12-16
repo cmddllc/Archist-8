@@ -3,7 +3,8 @@ set -eu
 install -d -m 0755 /etc/xdg/xfce4/xfconf/xfce-perchannel-xml
 install -d -m 0755 /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
 
-# Bottom taskbar with Archist Start on the left and system controls on the right.
+# Archist Start: Whisker Menu configured as a two-column launcher.
+# Favorites populate the right pane; categories and search remain available.
 cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfce4-panel" version="1.0">
@@ -34,7 +35,33 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
       <property name="button-title" type="string" value="Archist"/>
       <property name="show-button-title" type="bool" value="false"/>
       <property name="show-button-icon" type="bool" value="true"/>
-      <property name="show-menu-icons" type="bool" value="true"/>
+      <property name="launcher-show-name" type="bool" value="true"/>
+      <property name="launcher-show-description" type="bool" value="true"/>
+      <property name="launcher-show-tooltip" type="bool" value="true"/>
+      <property name="item-icon-size" type="int" value="2"/>
+      <property name="category-icon-size" type="int" value="1"/>
+      <property name="category-show-name" type="bool" value="true"/>
+      <property name="hover-switch-category" type="bool" value="false"/>
+      <property name="load-hierarchy" type="bool" value="true"/>
+      <property name="default-category" type="int" value="0"/>
+      <property name="display-recent-default" type="bool" value="false"/>
+      <property name="recent-items-max" type="int" value="10"/>
+      <property name="favorites-in-recent" type="bool" value="false"/>
+      <property name="position-search-alternate" type="bool" value="true"/>
+      <property name="position-categories-alternate" type="bool" value="true"/>
+      <property name="position-commands-alternate" type="bool" value="true"/>
+      <property name="menu-width" type="int" value="540"/>
+      <property name="menu-height" type="int" value="570"/>
+      <property name="menu-opacity" type="int" value="100"/>
+      <property name="favorites" type="array">
+        <value type="string" value="vlc.desktop"/>
+        <value type="string" value="mousepad.desktop"/>
+        <value type="string" value="xfce4-terminal.desktop"/>
+        <value type="string" value="archist-threat-detector.desktop"/>
+        <value type="string" value="archist-security-center.desktop"/>
+        <value type="string" value="archist-system-settings.desktop"/>
+        <value type="string" value="archist-software-center.desktop"/>
+      </property>
     </property>
     <property name="plugin-2" type="string" value="tasklist">
       <property name="flat-buttons" type="bool" value="true"/>

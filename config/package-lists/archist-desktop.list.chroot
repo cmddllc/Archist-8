@@ -84,3 +84,47 @@ gdebi
 # Windows-inspired desktop appearance
 arc-theme
 gtk2-engines-murrine
+
+# Broad Linux hardware support: firmware for common PC GPUs, Wi-Fi, Bluetooth,
+# Ethernet, audio DSPs and storage adapters. Device drivers themselves are
+# provided by the Debian Linux kernel (amdgpu, i915, nouveau, r8169, ahci,
+# nvme, xHCI, HID, ACPI, PCI, SCSI, USB and other in-kernel drivers).
+live-task-non-free-firmware-pc
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-ti-connectivity
+firmware-intel-graphics
+firmware-intel-sound
+firmware-intel-misc
+firmware-sof-signed
+firmware-cirrus
+firmware-nvidia-graphics
+firmware-nvidia-gsp
+firmware-ast
+firmware-bnx2
+firmware-bnx2x
+firmware-cavium
+firmware-qlogic
+firmware-qcom-soc
+
+# Hardware discovery, power, storage, TPM and removable-device utilities
+acpid
+rfkill
+pciutils
+usbutils
+lshw
+nvme-cli
+smartmontools
+lvm2
+mdadm
+tpm2-tools
+fwupd
+mtp-tools
+libmtp-runtime
+
+# Printer compatibility: IPP, PDF and common Gutenprint devices
+ipp-usb
+cups-pdf
+printer-driver-gutenprint

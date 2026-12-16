@@ -1,0 +1,68 @@
+#!/bin/sh
+set -eu
+
+install -d -m 0755 /etc/xdg/picom /etc/xdg/autostart /etc/skel/.config/picom
+cat > /etc/xdg/picom/picom.conf <<'CONF'
+backend = "xrender";
+vsync = true;
+fading = true;
+fade-in-step = 0.08;
+fade-out-step = 0.08;
+fade-delta = 10;
+shadow = true;
+shadow-radius = 12;
+shadow-opacity = 0.18;
+shadow-offset-x = -6;
+shadow-offset-y = -6;
+inactive-opacity = 1.0;
+CONF
+cp /etc/xdg/picom/picom.conf /etc/skel/.config/picom/picom.conf
+
+cat > /etc/xdg/autostart/archist-compositor.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Window Effects
+Comment=Enable subtle window fade-in and fade-out effects
+Exec=picom --config /etc/xdg/picom/picom.conf
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 0644 /etc/xdg/autostart/archist-compositor.desktop
+
+cat > /usr/local/bin/archist-desktop-click-minimize <<'SCRIPT'
+#!/bin/sh
+set -eu
+command -v xinput >/dev/null 2>&1 || exit 0
+command -v xdotool >/dev/null 2>&1 || exit 0
+xinput test-xi2 --root 2>/dev/null | while IFS= read -r line; do
+  case "$line" in
+    *"EVENT type 4 (ButtonPress)"*)
+      clicked="$(xdotool getmouselocation --shell 2>/dev/null | sed -n 's/^WINDOW=//p' | head -n 1)"
+      [ -n "$clicked" ] || continue
+      class="$(xprop -id "$clicked" WM_CLASS 2>/dev/null || true)"
+      case "$class" in
+        *xfdesktop*|*Xfdesktop*)
+          active="$(xdotool getactivewindow 2>/dev/null || true)"
+          [ -n "$active" ] || continue
+          [ "$active" != "$clicked" ] || continue
+          xdotool windowminimize "$active" 2>/dev/null || true
+          ;;
+      esac
+      ;;
+  esac
+done
+SCRIPT
+chmod 0755 /usr/local/bin/archist-desktop-click-minimize
+
+cat > /etc/xdg/autostart/archist-desktop-click-minimize.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Desktop Click Behavior
+Comment=Minimize the active window when clicking an empty desktop area
+Exec=/usr/local/bin/archist-desktop-click-minimize
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+chmod 0644 /etc/xdg/autostart/archist-desktop-click-minimize.desktop

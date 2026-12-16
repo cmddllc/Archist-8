@@ -45,8 +45,8 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="Orchis"/>
-    <property name="IconThemeName" type="string" value="Papirus"/>
+    <property name="ThemeName" type="string" value="Orchis-Light"/>
+    <property name="IconThemeName" type="string" value="Papirus-Light"/>
     <property name="DoubleClickTime" type="int" value="400"/>
     <property name="DoubleClickDistance" type="int" value="5"/>
   </property>
@@ -65,10 +65,11 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
-    <property name="theme" type="string" value="Orchis"/>
-    <property name="title_alignment" type="string" value="center"/>
+    <property name="theme" type="string" value="Orchis-Light"/>
+    <property name="title_alignment" type="string" value="left"/>
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="workspace_count" type="int" value="4"/>
+    <property name="use_compositing" type="bool" value="false"/>
   </property>
 </channel>
 XML
@@ -78,20 +79,20 @@ cp /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml /etc/skel/.config/xfce4/x
 install -d -m 0755 /etc/skel/.config/gtk-3.0
 cat > /etc/skel/.config/gtk-3.0/gtk.css <<'CSS'
 #XfcePanelWindow {
-  background-color: rgba(12, 24, 43, 0.96);
-  border-top: 1px solid rgba(82, 190, 255, 0.42);
+  background-color: rgba(248, 250, 253, 0.97);
+  border-top: 1px solid #d9e2ee;
 }
 #XfcePanelWindow button {
-  color: #eef7ff;
-  border-radius: 10px;
+  color: #1d2939;
+  border-radius: 8px;
   padding: 4px 8px;
 }
 #XfcePanelWindow button:hover {
-  background-color: rgba(67, 157, 238, 0.25);
+  background-color: rgba(37, 112, 220, 0.10);
 }
 #XfcePanelWindow button:checked {
-  background-color: rgba(48, 139, 230, 0.32);
-  border-bottom: 2px solid #55d8f2;
+  background-color: rgba(37, 112, 220, 0.12);
+  border-bottom: 2px solid #2878df;
 }
 CSS
 

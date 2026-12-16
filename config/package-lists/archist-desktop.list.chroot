@@ -82,8 +82,12 @@ xfce4-taskmanager
 synaptic
 gdebi
 
-# Archist modern rounded desktop appearance
+# Archist modern light desktop, window fade and desktop-click minimize
 orchis-gtk-theme
+picom
+xinput
+xdotool
+wmctrl
 gtk2-engines-murrine
 arc-theme
 

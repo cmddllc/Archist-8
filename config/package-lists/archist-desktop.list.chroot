@@ -27,6 +27,7 @@ sudo
 polkitd
 pkexec
 xorg
+x11-xserver-utils
 fonts-dejavu
 fonts-noto-core
 fonts-noto-color-emoji

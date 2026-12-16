@@ -144,16 +144,5 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 SCRIPT
 chmod 0755 /usr/local/bin/archist-security-start
-cat > /etc/xdg/autostart/archist-security-start.desktop <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Archist Security Services
-Comment=Start malware signature updates and real-time protection
-Exec=pkexec /usr/local/bin/archist-security-start
-OnlyShowIn=XFCE;
-NoDisplay=true
-X-GNOME-Autostart-enabled=true
-DESKTOP
-
 # Add readable menu categories for Archist's built-in apps.
 update-desktop-database /usr/share/applications 2>/dev/null || true

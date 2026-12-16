@@ -82,14 +82,14 @@ xfce4-taskmanager
 synaptic
 gdebi
 
-# Windows-inspired desktop appearance
-arc-theme
+# Archist modern rounded desktop appearance
+orchis-gtk-theme
 gtk2-engines-murrine
+arc-theme
 
 # Broad Linux hardware support: firmware for common PC GPUs, Wi-Fi, Bluetooth,
 # Ethernet, audio DSPs and storage adapters. Device drivers themselves are
-# provided by the Debian Linux kernel (amdgpu, i915, nouveau, r8169, ahci,
-# nvme, xHCI, HID, ACPI, PCI, SCSI, USB and other in-kernel drivers).
+# provided by the Debian Linux kernel.
 live-task-non-free-firmware-pc
 firmware-atheros
 firmware-brcm80211
@@ -125,16 +125,13 @@ fwupd
 mtp-tools
 libmtp-runtime
 
-# Printer compatibility: IPP, PDF and common Gutenprint devices
+# Printer compatibility
 ipp-usb
 printer-driver-cups-pdf
 printer-driver-gutenprint
 
 # Explicit kernel and userspace drivers for common PC buses and devices
 linux-image-amd64
-pciutils
-usbutils
-acpid
 kmod
 initramfs-tools
 
@@ -157,6 +154,8 @@ wireless-tools
 lsscsi
 hdparm
 udisks2
-printer-driver-cups-pdf
 printer-driver-hpcups
 printer-driver-brlaser
+
+# Guest display resizing support for VirtualBox testing.
+virtualbox-guest-x11

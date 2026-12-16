@@ -58,6 +58,7 @@ cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml <<'XML'
         <value type="string" value="mousepad.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
         <value type="string" value="archist-threat-detector.desktop"/>
+        <value type="string" value="archist-clamav.desktop"/>
         <value type="string" value="archist-security-center.desktop"/>
         <value type="string" value="archist-system-settings.desktop"/>
         <value type="string" value="archist-software-center.desktop"/>

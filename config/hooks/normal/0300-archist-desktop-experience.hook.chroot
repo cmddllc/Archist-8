@@ -40,6 +40,20 @@ Terminal=false
 Categories=Settings;DesktopSettings;HardwareSettings;
 DESKTOP
 
+# Explicit ClamAV launcher shown separately from the graphical threat detector.
+cat > /usr/share/applications/archist-clamav.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ClamAV Antivirus
+Comment=Open Archist antivirus status and database information
+Exec=/usr/local/bin/archist-security-status
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+Keywords=clamav;antivirus;virus;database;
+DESKTOP
+
 # Modern rounded Orchis interface with Archist blue accents and Papirus icons.
 cat > /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>

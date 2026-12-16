@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+# Ensure the Debian live user enters a graphical XFCE session automatically.
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-archist-live.conf <<'CONF'
+[Seat:*]
+greeter-session=lightdm-gtk-greeter
+user-session=xfce
+autologin-user=user
+autologin-user-timeout=0
+autologin-session=xfce
+CONF
+chmod 0644 /etc/lightdm/lightdm.conf.d/50-archist-live.conf
+
+# Set the graphical target and register LightDM as the display manager.
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl set-default graphical.target 2>/dev/null || true
+  systemctl enable lightdm.service 2>/dev/null || true
+fi
+
+# Fail the image build if the required desktop session or display manager
+# packages are missing; this catches packaging regressions before ISO output.
+test -x /usr/sbin/lightdm
+test -x /usr/bin/xfce4-session
+test -f /usr/share/xsessions/xfce.desktop

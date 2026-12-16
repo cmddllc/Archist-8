@@ -127,7 +127,16 @@ Terminal=false
 Categories=System;Security;
 DESKTOP
 
-# Enable services for installed systems. First signature download happens after network is up.
+# Keep signature updates in the background; do not make first-boot scanning
+# or an unavailable initial database a prerequisite for reaching the desktop.
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable clamav-freshclam.service 2>/dev/null || true
+  systemctl disable clamav-daemon.service archist-clamonacc.service 2>/dev/null || true
+  systemctl mask clamav-freshclam-once.service 2>/dev/null || true
+  systemctl enable bluetooth.service 2>/dev/null || true
+fi
+
+
 if command -v systemctl >/dev/null 2>&1; then
   systemctl enable clamav-freshclam.service clamav-daemon.service archist-clamonacc.service 2>/dev/null || true
 fi

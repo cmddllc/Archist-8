@@ -44,6 +44,16 @@ gnome-disk-utility
 mousepad
 ristretto
 vlc
+# Built-in everyday apps: audio player, text editor and command terminal
+# (VLC, Mousepad and Xfce Terminal are configured below as Archist apps)
+# Security and threat detection tools
+clamav
+clamav-daemon
+clamav-freshclam
+clamtk
+lynis
+rkhunter
+zenity
 libreoffice-writer
 libreoffice-calc
 libreoffice-impress

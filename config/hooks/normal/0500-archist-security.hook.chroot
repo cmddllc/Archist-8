@@ -1,0 +1,159 @@
+#!/bin/sh
+set -eu
+
+# Archist Security Center: ClamAV on-demand scanner plus optional on-access protection.
+install -d -m 0755 /usr/local/bin /usr/share/applications /etc/systemd/system /var/quarantine
+chmod 0700 /var/quarantine
+
+# Configure ClamAV real-time scanning for user, temporary and removable-media data.
+CLAMD=/etc/clamav/clamd.conf
+if [ -f "$CLAMD" ]; then
+  for setting in \
+    "OnAccessIncludePath /home" \
+    "OnAccessIncludePath /tmp" \
+    "OnAccessIncludePath /media" \
+    "OnAccessExcludeUname clamav" \
+    "OnAccessPrevention yes" \
+    "OnAccessExtraScanning yes"; do
+    key="$(printf '%s' "$setting" | awk '{print $1}')"
+    if ! grep -Eq "^[[:space:]]*${key}[[:space:]]" "$CLAMD"; then
+      printf '%s\n' "$setting" >> "$CLAMD"
+    fi
+  done
+fi
+
+# Freshclam updates signatures; clamd scans files; clamonacc monitors selected paths.
+cat > /etc/systemd/system/archist-clamonacc.service <<'UNIT'
+[Unit]
+Description=Archist ClamAV real-time file protection
+Documentation=man:clamonacc(8)
+After=network-online.target clamav-daemon.service
+Wants=network-online.target
+Requires=clamav-daemon.service
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/clamonacc --foreground --fdpass --log=/var/log/clamav/clamonacc.log
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=true
+ProtectHome=read-only
+ProtectSystem=full
+ReadWritePaths=/var/log/clamav /var/lib/clamav /var/quarantine
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# Easy-to-find Archist app launchers.
+cat > /usr/share/applications/archist-audio-player.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Archist Audio Player
+GenericName=Music Player
+Comment=Play music and audio files
+Exec=vlc --started-from-file
+Icon=vlc
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+DESKTOP
+
+cat > /usr/share/applications/archist-notepad.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Archist Notepad
+GenericName=Text Editor
+Comment=Create and edit text files
+Exec=mousepad
+Icon=accessories-text-editor
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+DESKTOP
+
+cat > /usr/share/applications/archist-command-prompt.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Archist Command Prompt
+GenericName=Terminal Emulator
+Comment=Run Linux commands in the Archist command terminal
+Exec=xfce4-terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+DESKTOP
+
+cat > /usr/share/applications/archist-threat-detector.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Archist Threat Detector
+GenericName=Antivirus Scanner
+Comment=Scan files and folders for malware with ClamAV
+Exec=clamtk
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+Keywords=antivirus;virus;malware;scan;security;clamav;
+DESKTOP
+
+cat > /usr/local/bin/archist-security-status <<'SCRIPT'
+#!/bin/sh
+set -eu
+if ! command -v zenity >/dev/null 2>&1; then
+  systemctl --no-pager status clamav-freshclam clamav-daemon archist-clamonacc
+  exit
+fi
+fresh="$(systemctl is-active clamav-freshclam.service 2>/dev/null || true)"
+daemon="$(systemctl is-active clamav-daemon.service 2>/dev/null || true)"
+realtime="$(systemctl is-active archist-clamonacc.service 2>/dev/null || true)"
+db="$(find /var/lib/clamav -maxdepth 1 -type f \( -name '*.cvd' -o -name '*.cld' \) -printf '%f ' 2>/dev/null || true)"
+zenity --info --title="Archist Security Center" --width=460 --text="ClamAV signature updater: $fresh\nScanner daemon: $daemon\nReal-time monitor: $realtime\nVirus database: ${db:-not downloaded yet}\n\nOpen Archist Threat Detector to scan files and folders. Real-time protection requires the ClamAV database to be downloaded and the service to be active."
+SCRIPT
+chmod 0755 /usr/local/bin/archist-security-status
+
+cat > /usr/share/applications/archist-security-center.desktop <<'DESKTOP'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Archist Security Center
+Comment=Check antivirus, signature updates and real-time protection status
+Exec=/usr/local/bin/archist-security-status
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+DESKTOP
+
+# Enable services for installed systems. First signature download happens after network is up.
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable clamav-freshclam.service clamav-daemon.service archist-clamonacc.service 2>/dev/null || true
+fi
+
+# The first-boot helper retries database setup after the live or installed system has networking.
+cat > /usr/local/bin/archist-security-start <<'SCRIPT'
+#!/bin/sh
+set -eu
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable clamav-freshclam.service clamav-daemon.service archist-clamonacc.service 2>/dev/null || true
+  systemctl start clamav-freshclam.service 2>/dev/null || true
+  systemctl start clamav-daemon.service 2>/dev/null || true
+  systemctl start archist-clamonacc.service 2>/dev/null || true
+fi
+SCRIPT
+chmod 0755 /usr/local/bin/archist-security-start
+cat > /etc/xdg/autostart/archist-security-start.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Archist Security Services
+Comment=Start malware signature updates and real-time protection
+Exec=pkexec /usr/local/bin/archist-security-start
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+
+# Add readable menu categories for Archist's built-in apps.
+update-desktop-database /usr/share/applications 2>/dev/null || true
